@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A practical field guide to running local language models on the original Xbox One, with One S benchmarks and a reproducible setup plan.">
+<meta name="theme-color" content="#101410">
+<title>Local AI on Xbox One</title>
+<link rel="stylesheet" href="style.css">
+<script src="lab.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to guide</a>
+<header class="top"><div class="wrap nav"><a class="brand" href="#top"><span aria-hidden="true"></span>Xbox One / Local AI</a><nav aria-label="Sections"><a href="#hardware">Hardware</a><a href="#models">Models</a><a href="#setup">Setup</a><a href="#sources">Sources</a></nav></div></header>
+<main id="main">
+<section class="hero" id="top"><div class="wrap hero-grid">
+<div><p class="kicker">Hardware field guide · December 2026</p><h1>Local AI on<br>Xbox One</h1><p class="lede">An old console can host a small offline chatbot. Start with a 1.7&nbsp;billion-parameter model and test what your Xbox can sustain.</p><div class="actions"><a class="button primary" href="#setup">Start the setup</a><a class="button" href="#models">Compare models</a></div></div>
+<figure class="hero-art"><img src="xbox-one.jpg" width="960" height="630" alt="Original black Xbox One console with its controller and Kinect"><figcaption>Original Xbox One · Photo by Evan-Amos via Wikimedia Commons. <a href="#s12">Credit</a></figcaption></figure>
+</div></section>
+<div class="wrap metrics" aria-label="Key figures">
+<div><strong>8 GB</strong><span>Physical RAM in the original Xbox One</span><a href="#s1">Microsoft spec</a></div>
+<div><strong>1 / 5 GB</strong><span>Documented foreground App / Game budgets</span><a href="#s2">Microsoft developer docs</a></div>
+<div><strong>1.7B</strong><span>Recommended first model · 1.1 GB download</span><a href="#s5">Official model files</a></div>
+</div>
+<section class="section wrap" id="hardware"><div class="section-head"><p class="kicker">Feasibility</p><h2>Know which Xbox you have</h2><p>The main recommendation assumes the large, original Xbox One. Its external power brick is an easy way to identify it. The One S and One X are newer revisions of that generation. The Series S and Series X are different consoles. <a href="#s1">Microsoft specifications</a></p></div>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Xbox One hardware comparison"><table><thead><tr><th>Console</th><th>CPU</th><th>Physical RAM</th><th>GPU</th><th>Internal drive</th></tr></thead><tbody>
+<tr><th>Xbox One</th><td>8-core Jaguar, 1.75 GHz</td><td>8 GB DDR3</td><td>1.3 TFLOPS</td><td>500 GB or 1 TB HDD</td></tr>
+<tr><th>Xbox One S</th><td>8-core Jaguar, 1.75 GHz</td><td>8 GB DDR3</td><td>1.4 TFLOPS</td><td>500 GB, 1 TB or 2 TB HDD</td></tr>
+<tr><th>Xbox One X</th><td>8-core custom CPU, 2.3 GHz</td><td>12 GB GDDR5</td><td>6 TFLOPS</td><td>1 TB HDD</td></tr>
+</tbody></table></div>
+<div class="split">
+<article><h3>The runtime budget sets the limit</h3><p>Microsoft documents 1 GB for foreground UWP apps and 5 GB for games. On Xbox One, Game classification also gives access to Direct3D 12. Pithos documents how it got the larger budget on One S. Confirm the classification and backend on your original unit before trusting that result. RAM is shared with graphics, and the model file is only part of the working set. The conversation cache, runtime buffers and sometimes a second copy of the weights also need memory. <a href="#s2">Resource limits</a> · <a href="#s4">Pithos Xbox notes</a></p></article>
+<article><h3>What it costs</h3><p>If you already own the console, the first test uses the original drive, a computer with a browser and your home network. Microsoft offers free individual Partner Center registration through its newer signup flow in supported markets. For an Irish used-price reference, a console-only listing sold for €32.95 and a Cork bundle with the power brick and controllers was listed at €60. These two examples give a rough sense of cost. <a href="#s8">Registration</a> · <a href="#s9">Price examples</a></p></article>
+</div></section>
+<section class="section muted" id="models"><div class="wrap"><div class="section-head"><p class="kicker">Models and benchmark evidence</p><h2>Start at 1.7B. Scale after it works.</h2><p>Parameter count describes how many values the model learned. Four-bit quantization makes those weights smaller. A GGUF file stores the quantized weights and metadata. Actual RAM use also depends on the model architecture, how much conversation you keep in context and how the engine loads the file.</p></div>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Model options"><table><thead><tr><th>Model</th><th>Size</th><th>How it runs</th><th>Evidence and license</th></tr></thead><tbody>
+<tr><th>LFM3-1.7B<br><span>Recommended first test</span></th><td>1.7B dense<br>1.10 GB Q4_K_M</td><td>Pithos, internal storage. Start with text chat over Direct3D 12.</td><td>One S benchmark from Pithos. Original Xbox One test pending. LFM Open License v1.0. <a href="#s4">Benchmark</a> · <a href="#s5">Weights</a></td></tr>
+<tr><th>Qwen3.5-0.8B<br><span>Apache 2.0 option</span></th><td>0.8B dense<br>4-bit GGUF</td><td>Experimental Xbox One S xllama fork using llama.cpp. A separate build path for the Apache model.</td><td>Fork reports roughly 10 tokens/s in a single One S run. Treat it as preliminary. <a href="#s6">Fork review</a> · <a href="#s7">Model card</a></td></tr>
+<tr><th>LFM3-Audio-2B<br><span>Voice follow-up</span></th><td>2B<br>1.27 GB with audio projector</td><td>Pithos, internal storage. Load the matching projector before the model and use a controller headset.</td><td>Pithos reports around 28 text tokens/s on One S. LFM Open License v1.0. <a href="#s4">Voice setup</a> · <a href="#s13">Model files</a></td></tr>
+<tr><th>LFM2.5-8B-A1B<br><span>Optional USB SSD experiment</span></th><td>8.3B total<br>~1.5B active per token<br>5.16 GB Q4_K_M</td><td>Pithos streams the parts of this mixture-of-experts model it needs from a USB SSD. It reports about 4.9 GB in use with the tested settings.</td><td>One S project report. Original Xbox One test pending. LFM Open License v1.0. <a href="#s4">SSD method</a> · <a href="#s14">Model files</a></td></tr>
+</tbody></table></div>
+<div class="model-evidence">
+<div><h3>Xbox One S generation speed</h3><p>Project-reported results. The range for the 1.7B GPU run goes from the reported speed after 1,000 context tokens to its short-context result. The USB figure covers short and longer sessions. <a href="#s4">Benchmark methodology</a></p>
+<div class="bars" aria-label="Xbox One S generation benchmarks">
+<div><span>1.7B · GPU</span><div class="track" aria-hidden="true"><i style="--bar:98%"></i></div><strong>26–29.5 tok/s</strong></div>
+<div><span>1.7B · CPU</span><div class="track" aria-hidden="true"><i style="--bar:24%"></i></div><strong>7.3 tok/s</strong></div>
+<div><span>8.3B · USB SSD</span><div class="track" aria-hidden="true"><i style="--bar:38%"></i></div><strong>9.3–11.5 tok/s</strong></div>
+</div></div>
+<aside class="callout"><h3>What about a dense 7B?</h3><p>Seven billion weights at four bits each already take 3.5 GB before quantization metadata and runtime allocations. A 5 GB Game budget leaves little room for context or duplicated buffers. The 8.3B SSD result uses sparse expert streaming. A dense 7B uses a different memory and compute profile. For the original Xbox One, the first milestone is 1.7B. A higher ceiling still needs a run on that exact console.</p></aside>
+</div>
+<div class="calculator"><div><h3>Estimate response time</h3><p>Measures generation after the first token. Model startup and prompt processing add time.</p></div><form id="calc"><label for="rate">Benchmark</label><select id="rate"><option value="26">One S · 1.7B GPU · 26 tok/s</option><option value="7.3">One S · 1.7B CPU · 7.3 tok/s</option><option value="10">One S · 8.3B SSD · ~10 tok/s</option></select><label for="tokens">Response tokens <output id="token-count" for="tokens">100</output></label><input id="tokens" type="range" min="25" max="300" step="25" value="100"><output class="calc-result" id="duration" for="rate tokens" aria-live="polite">3.8 seconds</output></form></div>
+</div></section>
+<section id="setup" class="section wrap"><div class="section-head"><p class="kicker">Implementation plan</p><h2>From a stock console to a local chat</h2><p>Allow a first session for activation, download, upload and an initial test. You need an Xbox One, a Partner Center developer account, a PC browser on the same home network and about 1.1 GB for the model, plus room for the app and cache. The prebuilt release installs from the browser. <a href="#s3">Microsoft activation</a> · <a href="#s10">Pithos release</a></p></div>
+<ol class="steps">
+<li><div><h3>Identify the console and activate Developer Mode</h3><p>Record the exact variant and OS version. Install <strong>Xbox Dev Mode</strong> from the console's Microsoft Store, enter the displayed activation code in Partner Center, then choose <strong>Switch and restart</strong>. Dev Home provides the switch back to Retail Mode for normal games. <a href="#s3">Activation walkthrough</a></p></div></li>
+<li><div><h3>Sideload Pithos from your computer</h3><p>Enable Xbox Device Portal under Dev Home's remote access settings and set authentication. Open the HTTPS address shown on the Xbox (usually <code>https://CONSOLE-IP:11443</code>) on your computer. Download the public Pithos Xbox release and follow its <code>INSTALL.md</code>. Install <code>Pithos.appx</code> with the bundled <code>Microsoft.VCLibs.x64.14.00.appx</code> runtime. In Dev Home open the app's details and choose <strong>App type → Game</strong>. <a href="#s10">Release and install guide</a></p></div></li>
+<li><div><h3>Load the 4-bit model and enable the GPU</h3><p>Launch and close the app once to create its data folder. From Device Portal's File explorer, open the Pithos <code>LocalState</code> folder. Upload the release's <code>config/pithos.args</code> and <code>config/pithos.env</code>, then <code>LFM3-1.7B-Q4_K_M.gguf</code>. The release's text baseline uses the options below. Restart the app and check its log for the Direct3D 12 GPU path. The author reports around a minute for startup on One S. <a href="#s4">Recommended settings</a> · <a href="#s5">Model download</a></p><pre><code>-t 6 --gpu d3d12 --cache-mb 256</code></pre></div></li>
+<li><div><h3>Prove inference runs on the Xbox</h3><p>Send a short prompt on the TV. Then open <code>http://CONSOLE-IP:8080</code> on a phone or computer on your home network. The app also offers an OpenAI-compatible <code>/v1</code> API. After model installation, test with internet access disconnected while your LAN stays up. Keep the server on your home LAN. For API access control, configure the project's API key option. <a href="#s4">Server documentation</a></p></div></li>
+<li><div><h3>Benchmark your exact console before upgrading</h3><p>Run three fresh trials of a short prompt and a roughly 1,000-token prompt. Keep the model file, settings and output limit fixed. Record time to first token, generation rate, memory peak, backend and any crash. Then try ten consecutive turns. A practical first target is three successful trials, ten stable turns and at least 8 tokens/s for short replies. This is a proposed acceptance target for your unit. The 26–29.5 figure comes from the One S benchmark. <a href="#s4">Reference benchmark</a></p></div></li>
+</ol>
+<div class="split decisions"><article><h3>If a step fails</h3><details><summary>Only ~1 GB available or the GPU fails to initialize</summary><p>Recheck the app classification after installing or updating, then restart. Use the log to confirm the graphics path. The author measured a CPU-only run on One S. Try that fallback first and use a short context. The original console still needs its own measurement. <a href="#s2">Resource limits</a> · <a href="#s4">CPU result</a></p></details><details><summary>Model upload says there is no space</summary><p>Keep one model in the app's storage at a time. If a failed upload leaves a temporary file, restart and retry. Leave room for the conversation cache. <a href="#s4">Storage guidance</a></p></details><details><summary>Chat works on the TV but the browser cannot connect</summary><p>Verify the address shown in the app and use port 8080 for chat. Confirm the computer and console can communicate over the same home network. Device Portal is a separate connection. <a href="#s4">Pithos network setup</a></p></details></article>
+<article><h3>When to call it a success</h3><p>Local chat, classification, rewriting and short summaries are sensible first workloads. Grade the actual prompts you care about in English, French or Arabic on your chosen model. If you want dependable larger-model quality, long-context work or an always-on service, a modern computer is a better fit. For an already-owned console, this is a realistic reuse project once the first inference passes.</p><p><strong>Upgrade order</strong><br>Start with text. Test audio if you want voice. Keep the USB SSD experiment for when the base app has passed the stability test.</p></article></div>
+</section>
+<section class="section muted" id="sources"><div class="wrap"><div class="section-head"><p class="kicker">Research notes</p><h2>Sources and evidence</h2><p>Hardware and UWP limits come from Microsoft. Performance numbers come from named project authors and are specific to their console, model, and settings. The original Xbox One has no verified benchmark in the sources below. Used prices are individual examples.</p></div>
+<ol class="sources">
+<li id="s1"><a href="https://news.xbox.com/en-us/wp-content/uploads/sites/2/Xbox_One_Spec_Sheet.pdf">Microsoft · Xbox One family spec sheet</a></li>
+<li id="s2"><a href="https://learn.microsoft.com/en-us/previous-versions/windows/uwp/xbox-apps/system-resource-allocation">Microsoft Learn · UWP resource limits</a></li>
+<li id="s3"><a href="https://learn.microsoft.com/en-us/previous-versions/windows/uwp/xbox-apps/devkit-activation">Microsoft Learn · Xbox Developer Mode activation</a></li>
+<li id="s4"><a href="https://github.com/benmaster82/Pithos#xbox-one-and-series-s">Pithos · Xbox setup, benchmarks, voice and SSD streaming</a></li>
+<li id="s5"><a href="https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF/blob/main/LFM3-1.7B-Q4_K_M.gguf">Liquid AI · LFM3-1.7B Q4_K_M file</a> · <a href="https://huggingface.co/LiquidAI/LFM3-1.7B/blob/main/LICENSE">License</a></li>
+<li id="s6"><a href="https://github.com/gianlucamazza/xllama/blob/main/docs/community-forks.md#egbertjiang-xbox-one-s">xllama maintainers · Xbox One S fork and benchmark limitations</a></li>
+<li id="s7"><a href="https://huggingface.co/Qwen/Qwen3.5-0.8B">Qwen · 0.8B model card and Apache 2.0 license</a></li>
+<li id="s8"><a href="https://learn.microsoft.com/en-us/windows/apps/publish/whats-new-individual-developer">Microsoft Learn · Individual developer registration</a></li>
+<li id="s9"><a href="https://www.ebay.ie/itm/168342743422">eBay Ireland · completed Xbox One sale</a> · <a href="https://www.donedeal.ie/games-for-sale/xbox-one-500gb/43453480">DoneDeal · Cork Xbox One bundle listing</a></li>
+<li id="s10"><a href="https://github.com/benmaster82/Pithos/releases/tag/xbox-0.9.3.22">Pithos · Signed experimental Xbox release and installation package</a></li>
+<li id="s11"><a href="https://learn.microsoft.com/en-us/previous-versions/windows/uwp/xbox-apps/development-environment-setup">Microsoft Learn · Xbox UWP and x64 development</a></li>
+<li id="s12"><a href="https://commons.wikimedia.org/wiki/File:Microsoft-Xbox-One-Console-Set-wKinect.jpg">Wikimedia Commons · Evan-Amos Xbox One console photo</a></li>
+<li id="s13"><a href="https://huggingface.co/LiquidAI/LFM3-Audio-2B-GGUF">Liquid AI · LFM3-Audio-2B model and projector</a></li>
+<li id="s14"><a href="https://huggingface.co/LiquidAI/LFM2.5-8B-A1B-GGUF">Liquid AI · LFM2.5-8B-A1B GGUF</a></li>
+</ol></div></section>
+</main>
+<footer class="wrap footer"><span>Local AI on Xbox One</span><a href="#top">Back to top</a></footer>
+</body>
+</html>
